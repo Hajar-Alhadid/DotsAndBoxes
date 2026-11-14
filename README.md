@@ -36,6 +36,12 @@ with a message, and the same player is asked again.
 | `main.c` | The game loop |
 | `Makefile` | Builds the program |
 | `tests/` | Input files for testing: `./dotsandboxes < tests/full_game.txt` |
+| `alpine/` | The script that starts the game when the Alpine Linux VM boots, and how it is set up |
+
+## Running on Alpine Linux
+
+The game runs in an Alpine Linux VM with no graphical interface, and it starts automatically
+when the VM boots, without a username or password. See [`alpine/README.md`](alpine/README.md).
 
 ## Complexity
 
