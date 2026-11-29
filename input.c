@@ -1,5 +1,5 @@
 /*
- * input.c - Reading a player's move from the keyboard.
+ * input.c - Reading the player's choices and moves from the keyboard.
  */
 #include <stdio.h>
 #include <string.h>
@@ -11,7 +11,21 @@
  * The whole line is read with fgets and then parsed with sscanf.
  * With scanf directly, bad input such as letters would stay stuck in the
  * input and be read again forever.
+ * Returns 0 at the end of the input.
  */
+static int readLine(char line[], int size) {
+    if (fgets(line, size, stdin) == NULL) {
+        return 0;
+    }
+    /* If the line was longer than the buffer, throw away the rest of it. */
+    if (strchr(line, '\n') == NULL) {
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+    }
+    return 1;
+}
+
 InputStatus readMove(char player, Move *move) {
     char line[LINE_SIZE];
     char extra;
@@ -20,15 +34,8 @@ InputStatus readMove(char player, Move *move) {
            "(e.g., A0 -> 0 0) and second dot:\n", player);
     fflush(stdout);
 
-    if (fgets(line, sizeof line, stdin) == NULL) {
+    if (!readLine(line, sizeof line)) {
         return INPUT_END;
-    }
-
-    /* If the line was longer than the buffer, throw away the rest of it. */
-    if (strchr(line, '\n') == NULL) {
-        int ch;
-        while ((ch = getchar()) != '\n' && ch != EOF) {
-        }
     }
 
     /* Exactly 4 numbers: anything else on the line makes the input invalid. */
@@ -37,4 +44,22 @@ InputStatus readMove(char player, Move *move) {
         return INPUT_BAD_FORMAT;
     }
     return INPUT_OK;
+}
+
+InputStatus readChoice(const char *prompt, int min, int max, int *choice) {
+    char line[LINE_SIZE];
+    char extra;
+
+    for (;;) {
+        printf("%s", prompt);
+        fflush(stdout);
+        if (!readLine(line, sizeof line)) {
+            return INPUT_END;
+        }
+        if (sscanf(line, "%d %c", choice, &extra) == 1
+                && *choice >= min && *choice <= max) {
+            return INPUT_OK;
+        }
+        printf("Please enter a number from %d to %d.\n", min, max);
+    }
 }
