@@ -1,3 +1,4 @@
 *.o
 dotsandboxes
 vgcore.*
+simulate
