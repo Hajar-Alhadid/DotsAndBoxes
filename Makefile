@@ -1,7 +1,7 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c99 -g
+CFLAGS = -Wall -Wextra -std=c99 -g -pthread
 TARGET = dotsandboxes
-OBJS = main.o board.o game.o input.o lines.o chains.o bot.o
+OBJS = main.o board.o game.o input.o lines.o chains.o bot.o net.o
 SIM = simulate
 SIM_OBJS = simulate.o board.o game.o lines.o chains.o bot.o
 
@@ -13,7 +13,7 @@ $(TARGET): $(OBJS)
 $(SIM): $(SIM_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-main.o: main.c board.h game.h input.h bot.h
+main.o: main.c board.h game.h input.h bot.h net.h
 	$(CC) $(CFLAGS) -c main.c
 
 board.o: board.c board.h
@@ -34,6 +34,9 @@ chains.o: chains.c chains.h lines.h board.h game.h
 bot.o: bot.c bot.h lines.h chains.h board.h game.h
 	$(CC) $(CFLAGS) -c bot.c
 
+net.o: net.c net.h game.h board.h
+	$(CC) $(CFLAGS) -c net.c
+
 simulate.o: simulate.c bot.h lines.h board.h game.h
 	$(CC) $(CFLAGS) -c simulate.c
 
@@ -50,7 +53,17 @@ valgrind: $(TARGET)
 valgrind-test: $(SIM)
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./$(SIM) 5 1
 
-clean:
-	rm -f $(OBJS) $(SIM_OBJS) $(TARGET) $(SIM)
+# Plays a whole network game on this machine: the host and the player who
+# joins run at the same time and talk over 127.0.0.1.
+net-test: $(TARGET)
+	./$(TARGET) < tests/net_host.txt > net_host.log &
+	sleep 1
+	./$(TARGET) < tests/net_join.txt > net_join.log
+	sleep 1
+	tail -6 net_host.log
+	tail -6 net_join.log
 
-.PHONY: all run test valgrind valgrind-test clean
+clean:
+	rm -f $(OBJS) $(SIM_OBJS) $(TARGET) $(SIM) net_host.log net_join.log
+
+.PHONY: all run test valgrind valgrind-test net-test clean

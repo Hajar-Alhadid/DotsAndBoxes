@@ -63,3 +63,21 @@ InputStatus readChoice(const char *prompt, int min, int max, int *choice) {
         printf("Please enter a number from %d to %d.\n", min, max);
     }
 }
+
+InputStatus readWord(const char *prompt, char text[], int size) {
+    char line[LINE_SIZE];
+    char format[16];
+
+    /* Builds a format like "%63s" so sscanf can't write past the end of text. */
+    snprintf(format, sizeof format, "%%%ds", size - 1);
+    for (;;) {
+        printf("%s", prompt);
+        fflush(stdout);
+        if (!readLine(line, sizeof line)) {
+            return INPUT_END;
+        }
+        if (sscanf(line, format, text) == 1) {
+            return INPUT_OK;
+        }
+    }
+}
