@@ -5,6 +5,7 @@ The board is 4 x 5 boxes (5 rows and 6 columns of dots).
 
 - **Sprint 1:** two players (A and B) take turns on the same keyboard.
 - **Sprint 2:** you can also play against a bot, and the bot is meant to be hard to beat.
+- **Sprint 3:** two players can play on two different machines over the network.
 
 ## Building and running
 
@@ -22,9 +23,11 @@ When the game starts it asks for a mode:
 Choose a mode:
   1. Two players
   2. Play against the bot
+  3. Two players over the network
 ```
 
 If you pick 2, you are Player A and the bot is Player B, and you choose who goes first.
+If you pick 3, see "Playing over the network" below.
 
 ## How to enter a move
 
@@ -59,6 +62,41 @@ The bot goes through these checks every turn:
 The bot never touches the real board. It copies the board, tries moves on the copy, and
 returns one move. That move then goes through the same `validateMove` check as a human move.
 
+## Playing over the network
+
+Both players run the game on their own machine and pick mode 3.
+
+1. One player picks **Host a game**. They are Player A. The game prints their IP address
+   and waits for the other player on port 5050.
+2. The other player picks **Join a game** and types the host's IP address. They are
+   Player B.
+3. Player A plays first. On your turn you type your move like normal. On the other
+   player's turn you see "Waiting for Player X to play..." until their move arrives.
+
+Each move is sent as one line of text, `MOVE r1 c1 r2 c2`. Both programs keep their own
+board and play every move on it, so the two boards stay the same. A move that comes from
+the network is checked with `validateMove` too, the same as a move typed on the keyboard.
+If the other player quits or the connection drops, the game tells you and ends.
+
+### Where the threads are
+
+After connecting, the game starts a second thread, the receiver. It keeps reading from
+the socket and puts each move it gets into a small queue. The main thread takes moves out
+of the queue when it's the other player's turn.
+
+Both threads use the queue, so it's protected by a mutex (`pthread_mutex_t`). When the
+queue is empty the main thread waits on a condition variable (`pthread_cond_t`), and the
+receiver signals it when a move arrives or when the connection closes. At the end,
+`netClose` shuts down the socket so the receiver's `recv` returns, and then joins the
+thread.
+
+### Two VMs
+
+We tested this with our Ubuntu VM and our Alpine VM. In VirtualBox we put both VMs on the
+same NAT Network (File > Tools > Network Manager > NAT Networks), so they get addresses like
+10.0.5.3 and 10.0.5.4 and can reach each other. With the normal "NAT" setting each VM is
+alone and they can't connect.
+
 ## Files
 
 | File | What's in it |
@@ -69,7 +107,8 @@ returns one move. That move then goes through the same `validateMove` check as a
 | `lines.h`, `lines.c` | Helpers for the bot: numbering lines and boxes, safe lines |
 | `chains.h`, `chains.c` | Finds the chains and loops, and solves the endgame |
 | `bot.h`, `bot.c` | The bot itself |
-| `main.c` | The menu and the game loop |
+| `net.h`, `net.c` | Sprint 3: hosting, joining, sending moves, and the receiver thread |
+| `main.c` | The menu and the game loops (same keyboard, against the bot, over the network) |
 | `simulate.c` | Our test program for the bot (not part of the game) |
 | `tests/` | Input files you can pipe into the game |
 | `alpine/` | The script that starts the game when the Alpine VM boots (see `alpine/README.md`) |
@@ -97,6 +136,11 @@ The input files in `tests/` start with the mode choice:
 ./dotsandboxes < tests/invalid_moves.txt   # all the kinds of bad input
 ./dotsandboxes < tests/vs_bot.txt          # a full game against the bot
 ```
+
+`make net-test` plays a whole network game on one machine. It starts a host with
+`tests/net_host.txt` in the background, then joins it on 127.0.0.1 with
+`tests/net_join.txt`, and prints the end of both outputs. Both sides should show the same
+final score.
 
 `simulate` plays lots of games against a random player and a "greedy" player (takes a box
 if it can, otherwise plays a safe line), and checks every single bot move with
@@ -128,6 +172,8 @@ make valgrind-test   # a short bot test under Valgrind
 ```
 
 Valgrind reports 0 errors and no leaks for all three test inputs and for `simulate`.
+
+For the network game we ran both sides under Valgrind at the same time (host and join on 127.0.0.1): 0 errors and no leaks on both. We also ran both sides under Helgrind (valgrind --tool=helgrind), which looks for data races between threads, and it found 0 errors.
 
 ## Running on Alpine Linux
 
