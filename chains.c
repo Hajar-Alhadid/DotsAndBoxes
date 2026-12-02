@@ -66,10 +66,10 @@ int findComponents(const Board *board, Component comps[]) {
     return count;
 }
 
-/* ---- Exact endgame solver ---- */
+/* Exact endgame solver */
 
 /*
- * memo[mask] is the value of the set of components in `mask`. It is valid
+ * memo[mask] is the value of the set of components in mask. It is valid
  * only if stamp[mask] == gRound, so starting a new problem just means
  * gRound++ instead of clearing the whole table.
  */
@@ -89,15 +89,15 @@ static int maxInt(int a, int b) {
 }
 
 /*
- * Value for the opener when it opens component `c`, given that the rest of
- * the components are worth `rest` to whoever has to open next.
- * The opponent chooses the better of:
- *   - take all n boxes, then open the next component:   n + rest
- *   - keep control: take all but 2 boxes of a chain (or all but 4 of a loop),
- *     leaving them to us, so that WE must open next:     n - 4 - rest  (chain)
- *                                                         n - 8 - rest  (loop)
- *     This is not possible for chains of 1 or 2 boxes (a 2-chain is opened
- *     in the middle).
+ * Value for the player who opens component c, if the rest of the
+ * components are worth rest to whoever has to open next.
+ * The opponent picks the better of:
+ * - take all n boxes and open the next one: n + rest
+ * - keep control: take all but 2 boxes of a chain (all but 4 of a loop)
+ *   and leave them to us, so we have to open next:
+ *   n - 4 - rest for a chain, n - 8 - rest for a loop.
+ *   This can't happen for chains of 1 or 2 boxes (a 2-chain is opened
+ *   in the middle).
  */
 static int openValue(const Component *c, int rest) {
     int n = c->length;
@@ -110,7 +110,7 @@ static int openValue(const Component *c, int rest) {
     return -opponent;
 }
 
-/* Best value for the player to open next, when `mask` says which components are left. */
+/* Best value for the player to open next, when mask says which components are left. */
 static int solve(unsigned mask) {
     int i, best = -1000;
     if (mask == 0) {

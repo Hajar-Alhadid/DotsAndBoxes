@@ -1,15 +1,14 @@
 /*
- * bot.h - The hard-level bot.
+ * bot.h - the hard level bot.
  *
- * Strategy, in order (see bot.c for details):
- *   1. Boxes to take   -> take them, but keep control near the end of the
- *                         game by leaving the last 2 (or 4) boxes when that
- *                         wins more ("double-dealing").
- *   2. Safe lines left -> play a safe line. When few are left, search all
- *                         orders of the remaining safe lines (minimax with
- *                         alpha-beta) so that the OPPONENT runs out first.
- *   3. No safe lines   -> open the chain or loop that loses the least,
- *                         using the exact endgame solver in chains.c.
+ * What the bot does each turn (more details in bot.c):
+ * 1. If it can take boxes it takes them. Near the end it may leave the
+ *    last 2 boxes (4 for a loop) to keep control (double-dealing).
+ * 2. If there are safe lines it plays one. When only a few are left it
+ *    tries all orders of them (minimax with alpha-beta) so the opponent
+ *    runs out of safe lines first.
+ * 3. If there are no safe lines it opens the chain or loop that loses
+ *    the least, using the endgame solver in chains.c.
  */
 #ifndef BOT_H
 #define BOT_H

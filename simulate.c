@@ -29,7 +29,7 @@ static int invalidMoves = 0;
 static double maxMoveMs = 0, totalMoveMs = 0;
 static long botMoves = 0;
 
-/* ------------------------------------------------------------ opponents */
+/* Opponents */
 
 static int randomLine(const Board *board) {
     int lines[TOTAL_LINES], count = 0, line;
@@ -100,7 +100,7 @@ static int playGame(Opponent opponent, int botFirst) {
     return (bot == 'A') ? game.scoreA - game.scoreB : game.scoreB - game.scoreA;
 }
 
-/* -------------------------------------------- exact brute-force solver */
+/* Exact brute-force solver */
 
 #define TABLE_BITS 21
 #define TABLE_SIZE (1u << TABLE_BITS)
@@ -166,7 +166,7 @@ static int exactValue(const Board *board) {
     return best;
 }
 
-/* Value of playing `move` for the player who plays it. */
+/* Value of playing move for the player who plays it. */
 static int moveValue(const Board *board, Move move) {
     Game game;
     int gained;
@@ -181,7 +181,7 @@ static int undrawnLines(const Board *board) {
     return TOTAL_LINES - __builtin_popcountll(lineMask(board));
 }
 
-/* ----------------------------------------------------------------- main */
+/* Main */
 
 int main(int argc, char *argv[]) {
     int games = (argc > 1) ? atoi(argv[1]) : 100;

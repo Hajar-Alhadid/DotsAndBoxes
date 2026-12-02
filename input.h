@@ -15,7 +15,7 @@ typedef enum {
 /* Asks the player for a move and reads one line: row1 col1 row2 col2. */
 InputStatus readMove(char player, Move *move);
 
-/* Shows `prompt` and reads a number from min to max, asking again until the
+/* Shows prompt and reads a number from min to max, asking again until the
    answer is valid. Returns INPUT_OK or INPUT_END. */
 InputStatus readChoice(const char *prompt, int min, int max, int *choice);
 

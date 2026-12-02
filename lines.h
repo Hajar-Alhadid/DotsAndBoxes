@@ -28,7 +28,7 @@ int isLineDrawn(const Board *board, int line);
    edge of the grid has only one box; the missing one is NO_BOX. */
 void boxesOfLine(int line, int boxes[2]);
 
-/* The box on the other side of `line` from `box`, or NO_BOX. */
+/* The box on the other side of line from box, or NO_BOX. */
 int otherBox(int line, int box);
 
 /* The 4 sides of a box, in the order top, bottom, left, right. */
@@ -40,7 +40,7 @@ int sidesDrawn(const Board *board, int box);
 /* Returns 1 if somebody already owns the box. */
 int isBoxOwned(const Board *board, int box);
 
-/* Draws a line and gives every box it completes to `player`.
+/* Draws a line and gives every box it completes to player.
    Returns the number of boxes completed (0, 1 or 2). */
 int drawLine(Board *board, int line, char player);
 

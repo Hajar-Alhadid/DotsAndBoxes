@@ -19,7 +19,7 @@
 #define SEARCH_NODE_LIMIT 200000L    /* give up the search after this many positions */
 #define INF 1000
 
-/* ---------------------------------------------------------------- helpers */
+/* Helpers */
 
 /* Puts every safe line in out[] and returns how many there are. O(L). */
 static int collectSafeLines(const Board *board, int out[]) {
@@ -55,7 +55,7 @@ static int findCapturableLine(const Board *board) {
 }
 
 /*
- * On a scratch board with nothing to take, draws `line` and then lets the
+ * On a scratch board with nothing to take, draws line and then lets the
  * opponent take every box that becomes takeable, one after the other.
  * Only boxes next to a newly drawn line can become takeable, so it follows
  * them with a small stack instead of scanning the whole board.
@@ -119,7 +119,7 @@ static int leastDamagingLine(const Board *board, int *given) {
     return best;
 }
 
-/* ------------------------------------------------------- 1. taking boxes */
+/* 1. Taking boxes */
 
 typedef enum {
     PATH_END,       /* ends at the edge of the grid (an opened chain) */
@@ -146,7 +146,7 @@ static void tracePath(const Board *board, int start, CapturePath *path) {
     for (;;) {
         int lines[4], i, line = NO_LINE, next, sides;
 
-        /* The undrawn side of `cur` that we did not come from. */
+        /* The undrawn side of cur that we did not come from. */
         linesOfBox(cur, lines);
         for (i = 0; i < 4; i++) {
             if (!isLineDrawn(board, lines[i]) && lines[i] != prevLine) {
@@ -163,7 +163,7 @@ static void tracePath(const Board *board, int start, CapturePath *path) {
             return;
         }
         sides = sidesDrawn(board, next);
-        if (sides == 3) {               /* the same line also takes `next` */
+        if (sides == 3) {               /* the same line also takes next */
             path->length++;
             path->type = PATH_LOOP;
             return;
@@ -172,7 +172,7 @@ static void tracePath(const Board *board, int start, CapturePath *path) {
             path->type = PATH_JUNCTION;
             return;
         }
-        prevLine = line;                /* `next` will have 3 sides: keep going */
+        prevLine = line;                /* next will have 3 sides: keep going */
         cur = next;
     }
 }
@@ -234,7 +234,7 @@ static int chooseCapture(const Board *board) {
     return shortest.lines[0];
 }
 
-/* ------------------------------------------------ 2. safe-line search */
+/* 2. Safe-line search */
 
 static long nodes;
 static int searchAborted;
@@ -291,7 +291,7 @@ static uint64_t lineMask(const Board *board) {
  * Minimax (negamax form) with alpha-beta pruning over the safe lines only.
  * Players take turns drawing safe lines; the one who has none left must
  * start giving boxes away, and terminalValue() says how bad that is.
- * `mask` is the set of drawn lines. Returns the value for the player to move.
+ * mask is the set of drawn lines. Returns the value for the player to move.
  * Complexity: without the table O(s!) positions; with it at most O(2^s)
  * different positions (each costs O(L)), capped at SEARCH_NODE_LIMIT.
  */
@@ -380,7 +380,7 @@ static int searchSafeLines(const Board *board, const int lines[], int count) {
     return bestLine;
 }
 
-/* ------------------------------------------------------------ the bot */
+/* The bot */
 
 static int chooseLine(const Board *board) {
     int lines[TOTAL_LINES], count, best;
